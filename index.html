@@ -3,11 +3,7 @@
 <header><h1>Café 83</h1><a href="cliente.html">Mi cuenta</a></header>
 <main>
 <section id="inicio">
- <div class="slides" id="slides">
-  <div class="slide"><h2>2x1 en capuchino</h2><p>Lunes de 8 a 11 h</p></div>
-  <div class="slide"><h2>Combo de la tarde</h2><p>Bebida y pan por un precio especial</p></div>
-  <div class="slide"><h2>Regalo de cumpleaños</h2><p>Pregunta por tu sorpresa en barra</p></div>
- </div>
+ <div class="slides" id="slides"><div class="slide"><p>Cargando ofertas…</p></div></div>
 </section>
 <section class="card pass"><h2>Tu café te da puntos</h2><p>Por cada $10 de compra ganas 1 punto como cliente frecuente.</p><button class="sec" onclick="$('#reg').showModal()">Registrarme gratis</button></section>
 <section id="menu"><h2>Menú</h2><div class="card" style="overflow-x:auto" id="bebidas">Cargando menú…</div><h3>Extras</h3><div class="card" id="extras">Cargando…</div></section>
@@ -32,10 +28,10 @@
 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ').forEach((m,i)=>$('[name=mes]').add(new Option(m,i+1)));
 setInterval(()=>{const s=$('#slides'),n=(Math.round(s.scrollLeft/(s.clientWidth+12))+1)%s.children.length;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.scrollTo({left:n*(s.clientWidth+12),behavior:'smooth'})},5000);
 api('menu').then(m=>{
- if(m.ofertas.length)$('#slides').innerHTML=m.ofertas.map(o=>`<div class="slide"><h2>${esc(o[0])}</h2><p>${esc(o[1])}</p></div>`).join('');
+ $('#inicio').hidden=!m.ofertas.length;$('#slides').innerHTML=m.ofertas.map(o=>`<div class="slide"><h2>${esc(o[0])}</h2><p>${esc(o[1])}</p></div>`).join('');
  $('#bebidas').innerHTML='<table><tr><th>Bebida<th>Chico<th>Med.<th>Grande<th>Extra gde.</tr>'+m.bebidas.map(b=>'<tr><td>'+esc(b[0])+b.slice(1,5).map(p=>'<td>'+(p===''?'-':'$'+esc(p))).join('')).join('')+'</table>';
  $('#extras').innerHTML='<table>'+m.extras.map(e=>`<tr><td>${esc(e[0])}<td>+${money(e[1])}`).join('')+'</table>';
-}).catch(e=>$('#bebidas').textContent=$('#extras').textContent=e.message);
+}).catch(e=>($('#inicio').hidden=true,$('#bebidas')).textContent=$('#extras').textContent=e.message);
 $('#copiar').onclick=async()=>{
  try{await navigator.clipboard.writeText(CUENTA.numero);$('#copiado').textContent=`Cuenta copiada. Titular: ${CUENTA.nombre}`}
  catch{$('#copiado').textContent=`Copia manualmente: ${CUENTA.numero}, titular ${CUENTA.nombre}`}
