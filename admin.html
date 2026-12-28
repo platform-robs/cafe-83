@@ -9,6 +9,7 @@
  <section class="card"><h2>Agregar compras</h2>
   <select id="beb"></select><select id="tam"></select><div id="ext"></div><button class="sec" id="add">Agregar al ticket</button>
   <div id="ticket"></div>
+  <select id="canje" aria-label="Canjear premio" hidden><option value="">Sin canje de premio</option><option value="favorita">Canjear: bebida favorita gratis (hasta $83)</option><option value="descuento">Canjear: $83 de descuento</option></select>
   <select id="pago" aria-label="Método de pago"><option value="">Método de pago</option><option>Efectivo</option><option>Transferencia</option></select>
   <input id="mail" type="email" placeholder="Correo para el ticket"><input id="tel" type="tel" placeholder="WhatsApp para el ticket">
   <button data-v="correo">Cobrar y enviar por correo</button><button data-v="whatsapp">Cobrar y enviar por WhatsApp</button><button class="ghost" data-v="no">No enviar ticket</button>
@@ -17,7 +18,7 @@
  <section><button id="ing">Ver ingresos</button><div id="rep" class="card" hidden><input id="anio" type="number"><div class="bars" id="bars"></div><div id="mes"></div></div></section>
 </div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=3"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=4"></script>
 <script>
 let pin,menu,cli=null,items=[],op=crypto.randomUUID();
 const T=['Chico','Mediano','Grande','Extra grande'];
@@ -28,25 +29,34 @@ $('#entrar').onclick=async()=>{pin=$('#pin').value;try{await adm('login');menu=a
  tams();$('#login').hidden=true;$('#panel').hidden=false}catch(e){$('#le').textContent=e.message}};
 function tams(){const b=menu.bebidas[$('#beb').value];$('#tam').innerHTML=T.map((t,i)=>b[i+1]===''?'':`<option value="${i}">${t} $${esc(b[i+1])}</option>`).join('')}
 $('#beb').onchange=tams;
-function pinta(){$('#ticket').innerHTML=items.map((x,i)=>`<div class="row"><span>${esc(x.txt)} ${money(x.costo)}</span><button class="ghost" style="flex:0 0 90px" onclick="items.splice(${i},1);pinta()">Quitar</button></div>`).join('')+`<div class="big">${money(items.reduce((s,x)=>s+x.costo,0))}</div>`}
+function premio(){
+ const v=$('#canje').value,total=items.reduce((s,x)=>s+x.costo,0);
+ if(v=='descuento')return total>83?83:0;
+ if(v=='favorita')return Math.min(83,Math.max(0,...items.filter(x=>x.bebida===cli?.favorita).map(x=>x.costo)));
+ return 0;
+}
+function canjeable(){$('#canje').value='';$('#canje').hidden=!(cli&&cli.puntos>=83);pinta()}
+function pinta(){$('#ticket').innerHTML=items.map((x,i)=>`<div class="row"><span>${esc(x.txt)} ${money(x.costo)}</span><button class="ghost" style="flex:0 0 90px" onclick="items.splice(${i},1);pinta()">Quitar</button></div>`).join('')+(premio()?`<p>Premio: -${money(premio())}</p>`:'')+`<div class="big">${money(items.reduce((s,x)=>s+x.costo,0)-premio())}</div>`}
 $('#add').onclick=()=>{const b=menu.bebidas[$('#beb').value],t=+$('#tam').value,ex=[...document.querySelectorAll('#ext :checked')].map(c=>menu.extras[c.value]);
  items.push({bebida:b[0],tam:t,extras:ex.map(e=>e[0]),costo:+b[t+1]+ex.reduce((s,e)=>s+ +e[1],0),txt:[b[0],T[t],...ex.map(e=>e[0])].join(', ')});
  document.querySelectorAll('#ext input').forEach(c=>c.checked=false);$('#msg').textContent='';pinta()};
-async function ver(q){$('#q').value=q;cli=null;clearInterval(timer);$('#mail').value=$('#tel').value='';try{cli=await adm('consultar',{q});ficha(cli,$('#res'));$('#mail').value=cli.correo;$('#tel').value=cli.telefono}catch(e){$('#res').textContent=e.message}}
+async function ver(q){$('#q').value=q;cli=null;clearInterval(timer);$('#mail').value=$('#tel').value='';canjeable();try{cli=await adm('consultar',{q});ficha(cli,$('#res'));$('#mail').value=cli.correo;$('#tel').value=cli.telefono;canjeable()}catch(e){$('#res').textContent=e.message}}
 $('#ver').onclick=()=>ver($('#q').value);$('#scan').onclick=()=>escanear(ver);
-$('#q').oninput=()=>{cli=null;clearInterval(timer);$('#res').textContent='';$('#mail').value=$('#tel').value=''};
+$('#q').oninput=()=>{cli=null;clearInterval(timer);$('#res').textContent='';$('#mail').value=$('#tel').value='';canjeable()};
+$('#canje').onchange=pinta;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
  const via=b.dataset.v,tel=$('#tel').value.replace(/\D/g,''),correo=$('#mail').value;
  if(!items.length)return $('#msg').textContent='Agrega al menos una bebida.';
- if(!$('#pago').value)return $('#msg').textContent='Elige el método de pago.';
+ if($('#canje').value&&!premio())return $('#msg').textContent='Para canjear, agrega su bebida favorita o supera $83, según el premio.';
+ if(!$('#pago').value&&items.reduce((s,x)=>s+x.costo,0)>premio())return $('#msg').textContent='Elige el método de pago.';
  if($('#q').value&&!cli)return $('#msg').textContent='Busca al cliente antes de cobrar o borra el campo.';
  if(via=='correo'&&!correo)return $('#msg').textContent='Escribe el correo.';
  if(via=='whatsapp'&&tel.length<10)return $('#msg').textContent='Escribe el WhatsApp a 10 dígitos.';
  const all=document.querySelectorAll('[data-v]');all.forEach(x=>x.disabled=true);
- try{const r=await adm('vender',{op,id:cli?.id,items,via,correo,pago:$('#pago').value});
+ try{const r=await adm('vender',{op,id:cli?.id,items,via,correo,pago:$('#pago').value,canje:$('#canje').value});
   if(cli)await ver(cli.id);
   $('#msg').innerHTML=`<p>Venta guardada: ${money(r.total)}, ${r.puntos} puntos. ${esc(r.aviso)}</p>`+(via=='whatsapp'?`<a class="btn sec" target="_blank" href="https://wa.me/52${tel.slice(-10)}?text=${encodeURIComponent(r.ticket)}">Abrir WhatsApp y enviar</a>`:'');
-  $('#pago').value='';items=[];op=crypto.randomUUID();cli=null;$('#q').value='';$('#ticket').innerHTML='';
+  $('#pago').value='';items=[];op=crypto.randomUUID();cli=null;$('#q').value='';canjeable();$('#ticket').innerHTML='';
  }catch(e){$('#msg').textContent=e.message}
  all.forEach(x=>x.disabled=false);
 });
