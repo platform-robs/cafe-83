@@ -5,7 +5,7 @@
 <div class="card"><input id="q" placeholder="Teléfono o ID"><button id="ver">Ver mi cuenta</button><button class="ghost" id="scan">Escanear mi QR</button><div id="lector"></div></div>
 <div id="res" aria-live="polite"></div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=3"></script>
 <script>
 async function ver(q){$('#res').textContent='Buscando…';try{ficha(await api('consultar',{q}),$('#res'))}catch(e){clearInterval(timer);$('#res').textContent=e.message}}
 $('#ver').onclick=()=>ver($('#q').value);$('#scan').onclick=()=>escanear(ver);
