@@ -1,5 +1,5 @@
 // EDITA ESTOS 3 DATOS
-const API='https://script.google.com/macros/s/AKfycbyYWGwp9m11WvPTGEtKDgisZ6ZWvj1P-PTBRNWVf38kXgwccQafejBm6Fk6d1eQtAjr/exec';
+const API='https://script.google.com/macros/s/AKfycbwDUWTNVvsnQzk9vVxVh_a7w3JAbGPEwrWP0pdXDze-spLXmaaoYdOIJJ69QO02IQTL/exec';
 const CUENTA={numero:'4741743879588201',nombre:'Salvador Robles Velázquez'};
 
 const $=s=>document.querySelector(s);
@@ -13,7 +13,7 @@ async function api(action,data={}){
 let timer;
 function ficha(c,el){
   clearInterval(timer);
-  el.innerHTML=`<div class="card pass"><h2>${esc(c.nombre)}</h2><p>${esc(c.id)}</p><div class="big">${+c.puntos} puntos</div><p>Compras: ${+c.compras}<br>Bebida favorita: ${esc(c.favorita||'Aún por descubrir')}</p></div><div class="card">Espera tu regalo de cumpleaños<div class="big" data-t></div></div>`;
+  el.innerHTML=`<div class="card pass"><h2>${esc(c.nombre)}</h2><p>${esc(c.id)}</p><div class="big">${+c.puntos} de 83 puntos</div><progress max="83" value="${+c.puntos}" style="width:100%;accent-color:var(--mostaza)"></progress><p>${c.puntos>=83?'¡Ya puedes canjear tu premio!':`Te faltan ${83-c.puntos} puntos para tu premio`}${c.vence?`<br>Tus puntos vencen el ${esc(c.vence)} si no compras antes`:''}</p><p>Compras: ${+c.compras}<br>Bebida favorita: ${esc(c.favorita||'Aún por descubrir')}</p></div><div class="card">Espera tu regalo de cumpleaños<div class="big" data-t></div></div>`;
   const [d,m]=c.cumple.split('/').map(Number),t=el.querySelector('[data-t]');
   const tick=()=>{
     const a=new Date();
