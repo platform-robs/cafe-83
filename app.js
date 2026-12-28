@@ -1,0 +1,33 @@
+// EDITA ESTOS 3 DATOS
+const API='PEGA_AQUI_LA_URL_DE_TU_APPS_SCRIPT';
+const CUENTA={numero:'000000000000000000',nombre:'Nombre del titular'};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>'$'+Number(n||0).toFixed(2);
+async function api(action,data={}){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({action,...data})}).then(r=>r.json()).catch(()=>({error:'Sin conexión. Intenta de nuevo.'}));
+  if(r.error)throw Error(r.error);
+  return r;
+}
+let timer;
+function ficha(c,el){
+  clearInterval(timer);
+  el.innerHTML=`<div class="card pass"><h2>${esc(c.nombre)}</h2><p>${esc(c.id)}</p><div class="big">${+c.puntos} puntos</div><p>Compras: ${+c.compras}<br>Bebida favorita: ${esc(c.favorita||'Aún por descubrir')}</p></div><div class="card">Falta para tu cumpleaños<div class="big" data-t></div></div>`;
+  const [d,m]=c.cumple.split('/').map(Number),t=el.querySelector('[data-t]');
+  const tick=()=>{
+    const a=new Date();
+    if(a.getDate()==d&&a.getMonth()==m-1)return t.textContent='¡Feliz cumpleaños!';
+    let f=new Date(a.getFullYear(),m-1,d);
+    if(f<a)f=new Date(a.getFullYear()+1,m-1,d);
+    const s=Math.floor((f-a)/1000);
+    t.textContent=`${Math.floor(s/86400)} d ${Math.floor(s/3600)%24} h ${Math.floor(s/60)%60} min ${s%60} s`;
+  };
+  tick();timer=setInterval(tick,1000);
+}
+// El QR puede contener la URL completa o solo el ID
+const leerCodigo=t=>(t.match(/[?&]id=([\w-]+)/)||[0,t])[1].trim();
+function escanear(cb){
+  const s=new Html5QrcodeScanner('lector',{fps:10,qrbox:220});
+  s.render(t=>{s.clear();cb(leerCodigo(t))});
+}
