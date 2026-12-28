@@ -6,13 +6,12 @@
   function pintar(){
     raiz.dataset.theme=tema;
     if(!boton)return;
-    boton.textContent=tema==='dark'?'☀️':'🌙';
-    boton.setAttribute('aria-pressed',tema==='dark');
+    boton.setAttribute('aria-checked',tema==='dark');
   }
   pintar();
   document.addEventListener('DOMContentLoaded',()=>{
     boton=document.createElement('button');
-    boton.type='button';boton.className='tema';boton.setAttribute('aria-label','Modo oscuro');
+    boton.type='button';boton.setAttribute('role','switch');boton.className='tema';boton.setAttribute('aria-label','Modo oscuro');
     boton.onclick=()=>{tema=tema==='dark'?'light':'dark';try{localStorage.setItem('tema',tema)}catch{}pintar()};
     document.querySelector('header').append(boton);
     pintar();
