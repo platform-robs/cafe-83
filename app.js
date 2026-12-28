@@ -1,5 +1,5 @@
 // EDITA ESTOS 3 DATOS
-const API='https://script.google.com/macros/s/AKfycbzSotHLfgxFAOSZ4_FlmGWxGn8kh0-FQjnfVjdXLCGyT8bjtGYePSwQZLOgYVIJ2NQe/exec';
+const API='https://script.google.com/macros/s/AKfycbyYWGwp9m11WvPTGEtKDgisZ6ZWvj1P-PTBRNWVf38kXgwccQafejBm6Fk6d1eQtAjr/exec';
 const CUENTA={numero:'4741743879588201',nombre:'Salvador Robles Velázquez'};
 
 const $=s=>document.querySelector(s);
