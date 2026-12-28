@@ -13,7 +13,7 @@ async function api(action,data={}){
 let timer;
 function ficha(c,el){
   clearInterval(timer);
-  el.innerHTML=`<div class="card pass"><h2>${esc(c.nombre)}</h2><p>${esc(c.id)}</p><div class="big">${+c.puntos} puntos</div><p>Compras: ${+c.compras}<br>Bebida favorita: ${esc(c.favorita||'Aún por descubrir')}</p></div><div class="card">Falta para tu cumpleaños<div class="big" data-t></div></div>`;
+  el.innerHTML=`<div class="card pass"><h2>${esc(c.nombre)}</h2><p>${esc(c.id)}</p><div class="big">${+c.puntos} puntos</div><p>Compras: ${+c.compras}<br>Bebida favorita: ${esc(c.favorita||'Aún por descubrir')}</p></div><div class="card">Espera tu regalo de cumpleaños<div class="big" data-t></div></div>`;
   const [d,m]=c.cumple.split('/').map(Number),t=el.querySelector('[data-t]');
   const tick=()=>{
     const a=new Date();
@@ -21,7 +21,7 @@ function ficha(c,el){
     let f=new Date(a.getFullYear(),m-1,d);
     if(f<a)f=new Date(a.getFullYear()+1,m-1,d);
     const s=Math.floor((f-a)/1000);
-    t.textContent=`${Math.floor(s/86400)} d ${Math.floor(s/3600)%24} h ${Math.floor(s/60)%60} min ${s%60} s`;
+    t.textContent=`${Math.floor(s/86400)} d ${Math.floor(s/3600)%24} h ${Math.floor(s/60)%60} min`;
   };
   tick();timer=setInterval(tick,1000);
 }
