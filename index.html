@@ -30,9 +30,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js"></script>
 <script>
 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ').forEach((m,i)=>$('[name=mes]').add(new Option(m,i+1)));
-let n=0;setInterval(()=>{const s=$('#slides');n=(n+1)%3;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.scrollTo({left:n*(s.clientWidth+12),behavior:'smooth'})},5000);
+setInterval(()=>{const s=$('#slides'),n=(Math.round(s.scrollLeft/(s.clientWidth+12))+1)%s.children.length;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.scrollTo({left:n*(s.clientWidth+12),behavior:'smooth'})},5000);
 api('menu').then(m=>{
- if(m.ofertas.length)$('#slides').innerHTML=m.ofertas.slice(0,3).map(o=>`<div class="slide"><h2>${esc(o[0])}</h2><p>${esc(o[1])}</p></div>`).join('');
+ if(m.ofertas.length)$('#slides').innerHTML=m.ofertas.map(o=>`<div class="slide"><h2>${esc(o[0])}</h2><p>${esc(o[1])}</p></div>`).join('');
  $('#bebidas').innerHTML='<table><tr><th>Bebida<th>Chico<th>Med.<th>Grande<th>Extra gde.</tr>'+m.bebidas.map(b=>'<tr><td>'+esc(b[0])+b.slice(1,5).map(p=>'<td>'+(p===''?'-':'$'+esc(p))).join('')).join('')+'</table>';
  $('#extras').innerHTML='<table>'+m.extras.map(e=>`<tr><td>${esc(e[0])}<td>+${money(e[1])}`).join('')+'</table>';
 }).catch(e=>$('#bebidas').textContent=$('#extras').textContent=e.message);
