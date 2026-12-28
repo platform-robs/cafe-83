@@ -32,3 +32,16 @@ dialog::backdrop{background:#0b221cbb}
 .bars{display:flex;align-items:flex-end;gap:3px;height:170px}
 .bars button{flex:1;min-height:3px;border-radius:6px 6px 0 0;margin:0;padding:0;font-size:10px}
 .bars .on{background:var(--coral)}
+
+/* Modo oscuro */
+header{gap:14px}header h1{margin-right:auto}
+.tema{width:48px;flex:none;margin:0;padding:0;font-size:20px;background:transparent;border:1px solid var(--linea)}
+.slide:nth-child(3n),.sec{color:#17231f}
+:root[data-theme=dark]{color-scheme:dark;--menta:#0f1a16;--tinta:#e8f0eb;--linea:#2d4239}
+[data-theme=dark] :is(.card:not(.pass),nav,dialog){background:#182721;color:var(--tinta)}
+[data-theme=dark] :is(header h1,a:not(.btn),.ghost){color:#9fd8c3}
+[data-theme=dark] .ghost{border-color:#9fd8c3}
+[data-theme=dark] :is(input,select){background:#0f1a16}
+[data-theme=dark] :is(button,.btn):not(.sec,.ghost,.tema){background:#24705c}
+[data-theme=dark] .bars .on{background:var(--coral)}
+[data-theme=dark] #qr canvas,[data-theme=dark] #qr img{background:#fff;padding:10px;box-sizing:content-box;max-width:calc(100% - 20px)}
