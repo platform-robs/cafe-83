@@ -1,5 +1,5 @@
 // EDITA ESTOS 3 DATOS
-const API='PEGA_AQUI_LA_URL_DE_TU_APPS_SCRIPT';
+const API='https://script.google.com/macros/s/AKfycbz6eEuOoZtl6WFkDXN8j8Vfum-EYk1eo9NQs5gPFJImiZImIpD2lk7EIuFSPoSoOnYE/exec';
 const CUENTA={numero:'000000000000000000',nombre:'Nombre del titular'};
 
 const $=s=>document.querySelector(s);
