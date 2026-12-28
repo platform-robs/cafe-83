@@ -40,7 +40,7 @@ function pinta(){$('#ticket').innerHTML=items.map((x,i)=>`<div class="row"><span
 $('#add').onclick=()=>{const b=menu.bebidas[$('#beb').value],t=+$('#tam').value,ex=[...document.querySelectorAll('#ext :checked')].map(c=>menu.extras[c.value]);
  items.push({bebida:b[0],tam:t,extras:ex.map(e=>e[0]),costo:+b[t+1]+ex.reduce((s,e)=>s+ +e[1],0),txt:[b[0],T[t],...ex.map(e=>e[0])].join(', ')});
  document.querySelectorAll('#ext input').forEach(c=>c.checked=false);$('#msg').textContent='';pinta()};
-async function ver(q){$('#q').value=q;cli=null;clearInterval(timer);$('#mail').value=$('#tel').value='';canjeable();try{cli=await adm('consultar',{q});ficha(cli,$('#res'));$('#mail').value=cli.correo;$('#tel').value=cli.telefono;canjeable()}catch(e){$('#res').textContent=e.message}}
+async function ver(q){$('#q').value=q;cli=null;clearInterval(timer);$('#mail').value=$('#tel').value='';canjeable();try{cli=await adm('consultar',{q});ficha(cli,$('#res'));$('#mail').value=cli.correo;$('#tel').value=cli.telefono;canjeable();botonPromos()}catch(e){$('#res').textContent=e.message}}
 $('#ver').onclick=()=>ver($('#q').value);$('#scan').onclick=()=>escanear(ver);
 $('#q').oninput=()=>{cli=null;clearInterval(timer);$('#res').textContent='';$('#mail').value=$('#tel').value='';canjeable()};
 $('#canje').onchange=pinta;
@@ -67,4 +67,4 @@ async function reporte(){try{const {meses}=await adm('ingresos',{anio:$('#anio')
   $('#mes').innerHTML=`<h3>${M[i]}</h3><div class="big">${money(m.total)}</div><p>Total del año: ${money(meses.reduce((s,x)=>s+x.total,0))}<br>Más vendida: ${esc(m.mas||'Sin ventas')}<br>Menos vendida: ${esc(m.menos||'Sin ventas')}</p>`};
  [...$('#bars').children].forEach((b,i)=>b.onclick=()=>ver(i));ver(new Date().getMonth())}catch(e){$('#mes').textContent=e.message}}
 $('#ing').onclick=()=>{$('#rep').hidden=false;$('#anio').value||=new Date().getFullYear();reporte()};$('#anio').onchange=reporte;
-</script></body></html>
+</script><script src="panel.js?v=1"></script></body></html>
