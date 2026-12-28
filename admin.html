@@ -9,6 +9,7 @@
  <section class="card"><h2>Agregar compras</h2>
   <select id="beb"></select><select id="tam"></select><div id="ext"></div><button class="sec" id="add">Agregar al ticket</button>
   <div id="ticket"></div>
+  <select id="pago" aria-label="Método de pago"><option value="">Método de pago</option><option>Efectivo</option><option>Transferencia</option></select>
   <input id="mail" type="email" placeholder="Correo para el ticket"><input id="tel" type="tel" placeholder="WhatsApp para el ticket">
   <button data-v="correo">Cobrar y enviar por correo</button><button data-v="whatsapp">Cobrar y enviar por WhatsApp</button><button class="ghost" data-v="no">No enviar ticket</button>
   <div id="msg" role="status"></div>
@@ -37,14 +38,15 @@ $('#q').oninput=()=>{cli=null;clearInterval(timer);$('#res').textContent='';$('#
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
  const via=b.dataset.v,tel=$('#tel').value.replace(/\D/g,''),correo=$('#mail').value;
  if(!items.length)return $('#msg').textContent='Agrega al menos una bebida.';
+ if(!$('#pago').value)return $('#msg').textContent='Elige el método de pago.';
  if($('#q').value&&!cli)return $('#msg').textContent='Busca al cliente antes de cobrar o borra el campo.';
  if(via=='correo'&&!correo)return $('#msg').textContent='Escribe el correo.';
  if(via=='whatsapp'&&tel.length<10)return $('#msg').textContent='Escribe el WhatsApp a 10 dígitos.';
  const all=document.querySelectorAll('[data-v]');all.forEach(x=>x.disabled=true);
- try{const r=await adm('vender',{op,id:cli?.id,items,via,correo});
+ try{const r=await adm('vender',{op,id:cli?.id,items,via,correo,pago:$('#pago').value});
   if(cli)await ver(cli.id);
   $('#msg').innerHTML=`<p>Venta guardada: ${money(r.total)}, ${r.puntos} puntos. ${esc(r.aviso)}</p>`+(via=='whatsapp'?`<a class="btn sec" target="_blank" href="https://wa.me/52${tel.slice(-10)}?text=${encodeURIComponent(r.ticket)}">Abrir WhatsApp y enviar</a>`:'');
-  items=[];op=crypto.randomUUID();cli=null;$('#q').value='';$('#ticket').innerHTML='';
+  $('#pago').value='';items=[];op=crypto.randomUUID();cli=null;$('#q').value='';$('#ticket').innerHTML='';
  }catch(e){$('#msg').textContent=e.message}
  all.forEach(x=>x.disabled=false);
 });
