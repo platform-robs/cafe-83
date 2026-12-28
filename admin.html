@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c32"><title>Café 83 - Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Admin</h1><a href="index.html">Salir</a></header>
+<main>
+<div class="card" id="login"><input id="pin" type="password" placeholder="PIN de administrador"><button id="entrar">Entrar</button><p id="le" role="alert"></p></div>
+<div id="panel" hidden>
+ <section class="card"><h2>Cliente</h2><input id="q" placeholder="ID o teléfono (vacío si no es asociado)"><div class="row"><button id="ver">Buscar</button><button class="ghost" id="scan">Escanear QR</button></div><div id="lector"></div></section>
+ <div id="res"></div>
+ <section class="card"><h2>Agregar compras</h2>
+  <select id="beb"></select><select id="tam"></select><div id="ext"></div><button class="sec" id="add">Agregar al ticket</button>
+  <div id="ticket"></div>
+  <input id="mail" type="email" placeholder="Correo para el ticket"><input id="tel" type="tel" placeholder="WhatsApp para el ticket">
+  <button data-v="correo">Cobrar y enviar por correo</button><button data-v="whatsapp">Cobrar y enviar por WhatsApp</button><button class="ghost" data-v="no">No enviar ticket</button>
+  <div id="msg" role="status"></div>
+ </section>
+ <section><button id="ing">Ver ingresos</button><div id="rep" class="card" hidden><input id="anio" type="number"><div class="bars" id="bars"></div><div id="mes"></div></div></section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js"></script>
+<script>
+let pin,menu,cli=null,items=[],op=crypto.randomUUID();
+const T=['Chico','Mediano','Grande','Extra grande'];
+const adm=(a,d)=>api(a,{pin,...d});
+$('#entrar').onclick=async()=>{pin=$('#pin').value;try{await adm('login');menu=await api('menu');
+ $('#beb').innerHTML=menu.bebidas.map((b,i)=>`<option value="${i}">${esc(b[0])}</option>`).join('');
+ $('#ext').innerHTML=menu.extras.map((e,i)=>`<label><input type="checkbox" value="${i}" style="width:auto;min-height:0"> ${esc(e[0])} +${money(e[1])}</label><br>`).join('');
+ tams();$('#login').hidden=true;$('#panel').hidden=false}catch(e){$('#le').textContent=e.message}};
+function tams(){const b=menu.bebidas[$('#beb').value];$('#tam').innerHTML=T.map((t,i)=>b[i+1]===''?'':`<option value="${i}">${t} $${esc(b[i+1])}</option>`).join('')}
+$('#beb').onchange=tams;
+function pinta(){$('#ticket').innerHTML=items.map((x,i)=>`<div class="row"><span>${esc(x.txt)} ${money(x.costo)}</span><button class="ghost" style="flex:0 0 90px" onclick="items.splice(${i},1);pinta()">Quitar</button></div>`).join('')+`<div class="big">${money(items.reduce((s,x)=>s+x.costo,0))}</div>`}
+$('#add').onclick=()=>{const b=menu.bebidas[$('#beb').value],t=+$('#tam').value,ex=[...document.querySelectorAll('#ext :checked')].map(c=>menu.extras[c.value]);
+ items.push({bebida:b[0],tam:t,extras:ex.map(e=>e[0]),costo:+b[t+1]+ex.reduce((s,e)=>s+ +e[1],0),txt:[b[0],T[t],...ex.map(e=>e[0])].join(', ')});
+ document.querySelectorAll('#ext input').forEach(c=>c.checked=false);$('#msg').textContent='';pinta()};
+async function ver(q){$('#q').value=q;cli=null;clearInterval(timer);$('#mail').value=$('#tel').value='';try{cli=await adm('consultar',{q});ficha(cli,$('#res'));$('#mail').value=cli.correo;$('#tel').value=cli.telefono}catch(e){$('#res').textContent=e.message}}
+$('#ver').onclick=()=>ver($('#q').value);$('#scan').onclick=()=>escanear(ver);
+$('#q').oninput=()=>{cli=null;clearInterval(timer);$('#res').textContent='';$('#mail').value=$('#tel').value=''};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
+ const via=b.dataset.v,tel=$('#tel').value.replace(/\D/g,''),correo=$('#mail').value;
+ if(!items.length)return $('#msg').textContent='Agrega al menos una bebida.';
+ if($('#q').value&&!cli)return $('#msg').textContent='Busca al cliente antes de cobrar o borra el campo.';
+ if(via=='correo'&&!correo)return $('#msg').textContent='Escribe el correo.';
+ if(via=='whatsapp'&&tel.length<10)return $('#msg').textContent='Escribe el WhatsApp a 10 dígitos.';
+ const all=document.querySelectorAll('[data-v]');all.forEach(x=>x.disabled=true);
+ try{const r=await adm('vender',{op,id:cli?.id,items,via,correo});
+  if(cli)await ver(cli.id);
+  $('#msg').innerHTML=`<p>Venta guardada: ${money(r.total)}, ${r.puntos} puntos. ${esc(r.aviso)}</p>`+(via=='whatsapp'?`<a class="btn sec" target="_blank" href="https://wa.me/52${tel.slice(-10)}?text=${encodeURIComponent(r.ticket)}">Abrir WhatsApp y enviar</a>`:'');
+  items=[];op=crypto.randomUUID();cli=null;$('#q').value='';$('#ticket').innerHTML='';
+ }catch(e){$('#msg').textContent=e.message}
+ all.forEach(x=>x.disabled=false);
+});
+const M='Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic'.split(' ');
+async function reporte(){try{const {meses}=await adm('ingresos',{anio:$('#anio').value}),max=Math.max(1,...meses.map(m=>m.total));
+ $('#bars').innerHTML=meses.map((m,i)=>`<button style="height:${m.total/max*100}%" aria-label="${M[i]} ${money(m.total)}">${M[i][0]}</button>`).join('');
+ const ver=i=>{const m=meses[i];[...$('#bars').children].forEach((b,j)=>b.classList.toggle('on',i==j));
+  $('#mes').innerHTML=`<h3>${M[i]}</h3><div class="big">${money(m.total)}</div><p>Total del año: ${money(meses.reduce((s,x)=>s+x.total,0))}<br>Más vendida: ${esc(m.mas||'Sin ventas')}<br>Menos vendida: ${esc(m.menos||'Sin ventas')}</p>`};
+ [...$('#bars').children].forEach((b,i)=>b.onclick=()=>ver(i));ver(new Date().getMonth())}catch(e){$('#mes').textContent=e.message}}
+$('#ing').onclick=()=>{$('#rep').hidden=false;$('#anio').value||=new Date().getFullYear();reporte()};$('#anio').onchange=reporte;
+</script></body></html>
