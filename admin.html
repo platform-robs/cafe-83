@@ -4,6 +4,7 @@
 <main>
 <div class="card" id="login"><input id="pin" type="password" placeholder="PIN de administrador"><button id="entrar">Entrar</button><p id="le" role="alert"></p></div>
 <div id="panel" hidden>
+ <a class="btn sec" href="manual.html" target="_blank" style="margin-bottom:16px" onclick="try{localStorage.setItem('manual',Date.now()+18e5)}catch{}">Ver manual del sistema (cliente y administrador)</a>
  <section class="card"><h2>Cliente</h2><input id="q" placeholder="ID o teléfono (vacío si no es asociado)"><div class="row"><button id="ver">Buscar</button><button class="ghost" id="scan">Escanear QR</button></div><div id="lector"></div></section>
  <div id="res"></div>
  <section class="card"><h2>Agregar compras</h2>
