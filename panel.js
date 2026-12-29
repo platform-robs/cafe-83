@@ -1,8 +1,4 @@
 // Tableros de cumpleaños y promociones de temporada (usa adm, cli y ver de admin.html)
-document.querySelector('#ing').parentElement.insertAdjacentHTML('beforebegin',
- `<section><button id="bcum">Cumpleaños de la semana</button><div id="cum" class="card" style="overflow-x:auto" hidden></div></section>
-  <section><button id="btem">Promo de temporada</button><div id="tem" class="card" style="overflow-x:auto" hidden></div></section>`);
-
 const chico='style="min-height:36px;margin:2px 0;padding:6px 10px;font-size:13px"';
 function enlace(c,texto,tipo){
   const msg=texto.replaceAll('{nombre}',c.nombre.split(' ')[0]);
@@ -11,7 +7,7 @@ function enlace(c,texto,tipo){
 const boton=(c,attr,txt)=>`<button class="ghost" ${chico} ${attr} data-id="${esc(c.id)}">${txt}</button>`;
 
 async function cargar(sel){
-  const el=$(sel);el.hidden=false;el.textContent='Cargando…';
+  const el=$(sel);el.textContent='Cargando…';
   try{
     const p=await adm('panel');
     if(sel==='#cum'){
@@ -23,7 +19,8 @@ async function cargar(sel){
     }
   }catch(e){el.textContent=e.message}
 }
-$('#bcum').onclick=()=>cargar('#cum');$('#btem').onclick=()=>cargar('#tem');
+$('#bcum').onclick=()=>{$('#dcum').showModal();cargar('#cum')};
+$('#btem').onclick=()=>{$('#dtem').showModal();cargar('#tem')};
 
 ['#cum','#tem'].forEach(sel=>$(sel).addEventListener('click',async e=>{
   const b=e.target.closest('[data-marcar],[data-desmarcar],[data-quitar]');if(!b)return;
