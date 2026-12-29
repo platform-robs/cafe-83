@@ -109,13 +109,13 @@ Entra en `TU-SITIO/admin.html` con el PIN. No compartas el PIN fuera del persona
 
 No hay botón para anular ventas. Ante un error, corrige las filas en VENTAS y los puntos y compras en CLIENTES.
 
-**Promociones**
+**Promociones** (se abren desde el Menú del panel)
 - **Cumpleaños de la semana:** hoy y los próximos 6 días. Envía solo a quien aceptó promos.
 - **Temporada:** cambia nombre y mensaje en MENSAJES; todos quedan pendientes. `{nombre}` se reemplaza solo.
 - "Enviada" se marca al tocar WhatsApp; usa "Desmarcar" si no lo enviaste.
 - **Bajas:** al recibir el mensaje, busca al cliente y toca "Quitar promociones".
 
-**Reportes:** toca "Ver ingresos", elige el año y toca un mes. Muestra total, bebida más y menos vendida (entre las que tuvieron ventas).
+**Reportes:** abre Menú > "Ver ingresos", elige el año y toca un mes. Muestra total, bebida más y menos vendida (entre las que tuvieron ventas).
 
 ## 6. Mantenimiento y versiones
 - El número `?v=` en los HTML obliga a descargar de nuevo los archivos `.js` y `.css`. Al modificar uno, sube su número en todos los HTML que lo usan.
