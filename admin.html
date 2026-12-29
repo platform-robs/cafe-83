@@ -4,7 +4,11 @@
 <main>
 <div class="card" id="login"><input id="pin" type="password" placeholder="PIN de administrador"><button id="entrar">Entrar</button><p id="le" role="alert"></p></div>
 <div id="panel" hidden>
- <a class="btn sec" href="manual.html" target="_blank" style="margin-bottom:16px" onclick="try{localStorage.setItem('manual',Date.now()+18e5)}catch{}">Ver manual del sistema (cliente y administrador)</a>
+ <style>.menu{position:relative;width:max-content;margin:0 0 12px auto}.menu summary{list-style:none;cursor:pointer;border:2px solid;border-radius:99px;padding:8px 20px;font-weight:600}.menu summary::-webkit-details-marker{display:none}.menu>.card{position:absolute;right:0;z-index:5;width:260px;margin-top:6px;box-shadow:0 12px 30px #0004}dialog .bars button{width:auto}</style>
+ <details class="menu" id="opciones"><summary>Menú ▾</summary><div class="card">
+  <button class="ghost" id="bcum">Cumpleaños de la semana</button><button class="ghost" id="btem">Promo de temporada</button><button class="ghost" id="ing">Ver ingresos</button>
+  <a class="btn ghost" href="manual.html" target="_blank" onclick="try{localStorage.setItem('manual',Date.now()+18e5)}catch{}">Ver manual</a>
+ </div></details>
  <section class="card"><h2>Cliente</h2><input id="q" placeholder="ID o teléfono (vacío si no es asociado)"><div class="row"><button id="ver">Buscar</button><button class="ghost" id="scan">Escanear QR</button></div><div id="lector"></div></section>
  <div id="res"></div>
  <section class="card"><h2>Agregar compras</h2>
@@ -16,7 +20,9 @@
   <button data-v="correo">Cobrar y enviar por correo</button><button data-v="whatsapp">Cobrar y enviar por WhatsApp</button><button class="ghost" data-v="no">No enviar ticket</button>
   <div id="msg" role="status"></div>
  </section>
- <section><button id="ing">Ver ingresos</button><div id="rep" class="card" hidden><input id="anio" type="number"><div class="bars" id="bars"></div><div id="mes"></div></div></section>
+ <dialog id="dcum"><h2>Cumpleaños de la semana</h2><div id="cum" style="overflow-x:auto"></div><button class="ghost" onclick="this.closest('dialog').close()">Cerrar</button></dialog>
+ <dialog id="dtem"><h2>Promo de temporada</h2><div id="tem" style="overflow-x:auto"></div><button class="ghost" onclick="this.closest('dialog').close()">Cerrar</button></dialog>
+ <dialog id="ding"><h2>Ingresos</h2><input id="anio" type="number" aria-label="Año"><div class="bars" id="bars"></div><div id="mes"></div><button class="ghost" onclick="this.closest('dialog').close()">Cerrar</button></dialog>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=6"></script>
@@ -67,5 +73,6 @@ async function reporte(){try{const {meses}=await adm('ingresos',{anio:$('#anio')
  const ver=i=>{const m=meses[i];[...$('#bars').children].forEach((b,j)=>b.classList.toggle('on',i==j));
   $('#mes').innerHTML=`<h3>${M[i]}</h3><div class="big">${money(m.total)}</div><p>Total del año: ${money(meses.reduce((s,x)=>s+x.total,0))}<br>Más vendida: ${esc(m.mas||'Sin ventas')}<br>Menos vendida: ${esc(m.menos||'Sin ventas')}</p>`};
  [...$('#bars').children].forEach((b,i)=>b.onclick=()=>ver(i));ver(new Date().getMonth())}catch(e){$('#mes').textContent=e.message}}
-$('#ing').onclick=()=>{$('#rep').hidden=false;$('#anio').value||=new Date().getFullYear();reporte()};$('#anio').onchange=reporte;
-</script><script src="panel.js?v=1"></script></body></html>
+$('#ing').onclick=()=>{$('#ding').showModal();$('#anio').value||=new Date().getFullYear();reporte()};$('#anio').onchange=reporte;
+$('#opciones').onclick=e=>{if(e.target.closest('.card button,.card a'))$('#opciones').open=false};
+</script><script src="panel.js?v=2"></script></body></html>
