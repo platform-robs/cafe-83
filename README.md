@@ -25,6 +25,7 @@ Web app pensada para celular, sin descargas: ofertas, menú, registro con QR, pr
 | `index.html` | Ofertas, registro, menú, pago y baja | GitHub |
 | `cliente.html` | Puntos, cumpleaños y escáner QR | GitHub |
 | `admin.html` | Cobro, canje e ingresos | GitHub |
+| `manual.html` | Manual, con acceso desde el panel | GitHub |
 | `style.css` | Diseño y modo oscuro | GitHub |
 | `app.js` | URL del servidor, cuenta bancaria y funciones comunes | GitHub |
 | `tema.js` | Interruptor de modo oscuro | GitHub |
