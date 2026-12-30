@@ -49,3 +49,42 @@ header{gap:14px}header h1{margin-right:auto}
 [data-theme=dark] :is(button,.btn):not(.sec,.ghost,.tema){background:#24705c}
 [data-theme=dark] .bars .on{background:var(--coral)}
 [data-theme=dark] #qr canvas,[data-theme=dark] #qr img{background:#fff;padding:10px;box-sizing:content-box;max-width:calc(100% - 20px)}
+
+/* ===== Orden visual y UX ===== */
+:root{--caja:#fff;--gris:#56685f}:root[data-theme=dark]{--caja:#182721;--gris:#a9bcb2}
+html{scroll-behavior:smooth}
+body{line-height:1.6;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--menta);padding:14px 20px}
+main{max-width:560px;padding:8px 20px}header{max-width:560px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+section{margin-bottom:52px;scroll-margin-top:84px}
+.card{padding:22px;border-radius:22px}
+.titulo{text-align:center;margin-bottom:18px}.titulo h2{font-size:28px;margin:0 0 4px}.titulo p{margin:0;color:var(--gris);font-size:14px}
+.slide{text-align:center;align-items:center;justify-content:center;min-height:220px;border-radius:28px}
+.pass{text-align:center}.pass h2{font-size:26px}
+.sello{display:grid;place-content:center;width:104px;height:104px;margin:0 auto 16px;border:3px dashed var(--mostaza);border-radius:50%;font:800 42px/1 'Bricolage Grotesque',sans-serif;color:var(--mostaza)}
+.sello small{font:600 12px system-ui,sans-serif;color:#fff}
+.bebidas{display:grid;gap:12px}
+.bebida{background:var(--caja);border:1px solid var(--linea);border-radius:18px;padding:16px;text-align:center}
+.bebida h3{font-size:18px;margin:0 0 10px}
+.bebida dl{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:1px solid var(--linea);padding-top:10px}
+.bebida dt{font-size:12px;color:var(--gris)}.bebida dd{margin:0;font-weight:700}
+#menu h3.sub{display:flex;align-items:center;gap:14px;margin:28px 0 14px}
+h3.sub::before,h3.sub::after{content:"";flex:1;height:1px;background:var(--linea)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chips span{background:var(--caja);border:1px solid var(--linea);border-radius:99px;padding:8px 14px;font-size:14px}
+#pago .card,#copiado{text-align:center}
+.cierre{border-top:1px solid var(--linea);padding-top:28px;text-align:center}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:auto;border:1px solid var(--linea);border-radius:99px;padding:6px;box-shadow:0 10px 30px #0002}
+nav a{border-radius:99px;font-size:13px}nav a:hover,nav a:focus-visible{background:var(--menta)}
+dialog{padding:26px 22px}dialog h2{text-align:center}
+#ok{text-align:center}
+label{display:block;font-size:14px;font-weight:700;margin-top:8px}
+label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.45;margin-top:12px}
+label input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:var(--verde)}
+.legal{background:var(--menta);border-radius:14px;padding:14px;margin-top:16px;font-size:13px}
+.legal h3{text-align:center;font-size:16px}.legal ul{padding-left:18px;margin:0 0 14px}.legal p{text-align:justify;hyphens:auto;margin:0}
+#err,#le,#msg{text-align:center}#ext br{display:none}
+#res .card{text-align:center}
+@media(min-width:800px){body:not(:has(#panel)) main,body:not(:has(#panel)) header{max-width:880px}.bebidas{grid-template-columns:1fr 1fr}.slide{min-height:280px}#pago .card,.pass{max-width:520px;margin-left:auto;margin-right:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
