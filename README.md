@@ -166,3 +166,6 @@ SEGURIDAD: precios, canje y puntos se calculan en el servidor; usar LockService;
 
 README: instalación paso a paso, manual de cliente y administrador, versiones ?v=, problemas comunes y límites. Prueba la lógica de puntos, canje y vencimiento, y di claramente qué no se probó.
 ````
+
+## Actualizar datos desde el panel
+`editor.js` agrega Menú > "Actualizar datos": bebidas, extras, ofertas, mensajes de promos y datos de contacto de clientes. Las ventas, puntos y compras no se editan desde ahí. Requiere publicar una nueva versión de `Code.gs`.
