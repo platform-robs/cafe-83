@@ -75,4 +75,4 @@ async function reporte(){try{const {meses}=await adm('ingresos',{anio:$('#anio')
  [...$('#bars').children].forEach((b,i)=>b.onclick=()=>ver(i));ver(new Date().getMonth())}catch(e){$('#mes').textContent=e.message}}
 $('#ing').onclick=()=>{$('#ding').showModal();$('#anio').value||=new Date().getFullYear();reporte()};$('#anio').onchange=reporte;
 $('#opciones').onclick=e=>{if(e.target.closest('.card button,.card a'))$('#opciones').open=false};
-</script><script src="panel.js?v=2"></script></body></html>
+</script><script src="panel.js?v=2"></script><script src="editor.js?v=1"></script></body></html>
