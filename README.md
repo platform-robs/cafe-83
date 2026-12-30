@@ -171,4 +171,4 @@ README: instalación paso a paso, manual de cliente y administrador, versiones ?
 `editor.js` agrega Menú > "Actualizar datos": bebidas, extras, ofertas, mensajes de promos y datos de contacto de clientes. Las ventas, puntos y compras no se editan desde ahí. Requiere publicar una nueva versión de `Code.gs`.
 
 ## Computadora y pantalla del local
-En computadora (ancho de 1100 px o más, con mouse) se muestran promos, registro, menú, extras y un QR. En una TV o pantalla del local abre `TU-SITIO/?pantalla`: recorre el menú, oculta el botón de registro y se actualiza cada 10 minutos. Archivo: `pantalla.js`.
+En computadora (ancho de 1100 px o más, con mouse) se muestran promos, registro, menú, extras y un QR. En una TV o pantalla del local abre `TU-SITIO/?pantalla`: muestra todo sin desplazamiento, oculta el botón de registro y se actualiza cada 10 minutos. Archivo: `pantalla.js`.
