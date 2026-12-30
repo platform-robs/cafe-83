@@ -88,3 +88,27 @@ label input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:
 #res .card{text-align:center}
 @media(min-width:800px){body:not(:has(#panel)) main,body:not(:has(#panel)) header{max-width:880px}.bebidas{grid-template-columns:1fr 1fr}.slide{min-height:280px}#pago .card,.pass{max-width:520px;margin-left:auto;margin-right:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ===== Computadora, tablet y pantalla del local ===== */
+#qrweb{display:none;text-align:center}
+#qrpagina{display:flex;justify-content:center;margin-top:14px}
+#qrpagina img,#qrpagina canvas{background:#fff;padding:12px;border-radius:12px;width:200px;height:200px}
+html.pc body{padding-bottom:24px}
+html.pc body:not(:has(#panel)) :is(main,header){max-width:1600px;padding-left:32px;padding-right:32px}
+html.pc nav,html.pc header a,html.pc #pago,html.pc .cierre{display:none}
+html.pc main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+html.pc section{margin:0}
+html.pc #inicio{grid-column:1;grid-row:1;min-width:0}
+html.pc #menu{grid-column:1;grid-row:2}
+html.pc .pass{grid-column:2;grid-row:1;max-width:none;margin:0}
+html.pc #qrweb{display:block;grid-column:2;grid-row:2;position:sticky;top:90px;margin:0}
+html.pc .bebidas{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html.pantalla .pass button{display:none}
+@media(min-width:900px){
+  body:has(#panel) :is(main,header){max-width:1040px}
+  #panel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+  #panel>.menu{grid-column:1/-1;justify-self:end}
+  #panel>section:nth-of-type(1){grid-column:1;grid-row:2}
+  #panel>#res{grid-column:1;grid-row:3}
+  #panel>section:nth-of-type(2){grid-column:2;grid-row:2/span 2}
+}
