@@ -128,3 +128,31 @@ html.pantalla .pass button{display:none}
   #panel>#res{grid-column:1;grid-row:3}
   #panel>section:nth-of-type(2){grid-column:2;grid-row:2/span 2}
 }
+
+/* Actualizar datos */
+#lados{display:none}
+textarea{width:100%;padding:10px;border:1px solid var(--linea);border-radius:12px;font:16px system-ui,sans-serif;margin:4px 0 10px;background:var(--caja);color:var(--tinta);resize:vertical}
+@media(min-width:900px){
+  body:has(#panel.editando) :is(main,header){max-width:1200px}
+  #panel.editando>section,#panel.editando>#res{display:none}
+  #ddatos[open]:not(:modal){display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 24px;align-content:start;position:static;grid-column:1/-1;width:100%;max-width:none;max-height:none;margin:0;padding:24px;border:1px solid var(--linea)}
+  #ddatos:not(:modal)>h2{grid-column:1/-1;text-align:left}
+  #ddatos:not(:modal) #cual{display:none}
+  #ddatos:not(:modal) #lados{display:flex;flex-direction:column;gap:8px;position:static;grid-column:1;grid-row:2/span 3;border:0;border-radius:0;box-shadow:none;background:none;padding:0;margin:0}
+  #lados button{margin:0;border-radius:12px}#lados .activa{background:var(--verde);border-color:var(--verde);color:#fff}
+  #ddatos:not(:modal)>:is(#filas,#dmsg,#dcerrar){grid-column:2}
+  #ddatos:not(:modal) #tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;align-items:start;margin-bottom:8px}
+  #ddatos:not(:modal) #tarjetas .card{margin:0}
+  #ddatos:not(:modal) :is(#filas>button,#dcerrar){display:inline-block;width:auto;padding:12px 28px;margin-right:10px}
+  #ddatos:not(:modal) #dcerrar{justify-self:start}
+  #ddatos:not(:modal) #buscar{max-width:420px}
+}
+@media(min-width:900px){
+  #ddatos:not(:modal) #tarjetas{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  #ddatos:not(:modal) #tarjetas .card{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:16px;align-content:start}
+  #ddatos:not(:modal) #tarjetas .card>*{grid-column:1/-1;margin-top:0}
+  #ddatos:not(:modal) #tarjetas .card>label:not(:first-child){grid-column:auto}
+  #ddatos:not(:modal) #tarjetas .card>label:has(textarea){grid-column:1/-1}
+  #ddatos:not(:modal) #tarjetas input{min-height:40px;margin-bottom:8px}
+  #ddatos:not(:modal) #tarjetas button{min-height:40px;padding:8px}
+}
