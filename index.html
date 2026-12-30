@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c32"><title>Café 83</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=5"><script src="tema.js?v=2"></script></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=6"><script src="tema.js?v=2"></script></head><body>
 <header><h1>Café 83</h1><a href="cliente.html">Mi cuenta</a></header>
 <main>
 <section id="inicio">
@@ -9,6 +9,7 @@
 <section id="menu"><div class="titulo"><h2>Menú</h2><p>Precios por tamaño</p></div><div class="bebidas" id="bebidas">Cargando menú…</div><h3 class="sub">Extras</h3><div class="chips" id="extras">Cargando…</div></section>
 <section id="pago"><div class="titulo"><h2>Pago por transferencia</h2><p>Copia la cuenta y verifica el titular</p></div><div class="card"><button id="copiar">Copiar número de cuenta</button><p id="copiado" role="status"></p></div></section>
 <section class="cierre"><a class="btn ghost" data-baja>Cancelar suscripción a promociones</a></section>
+<section class="card" id="qrweb"><h2>Llévanos en tu celular</h2><p>Escanea para ver el menú, registrarte y consultar tus puntos.</p><div id="qrpagina"></div></section>
 </main>
 <nav><a href="#inicio">Ofertas</a><a href="#menu">Ver menú</a><a href="#pago">Pagar</a><a href="cliente.html">Mis puntos</a></nav>
 
@@ -30,7 +31,7 @@
 <dialog id="ok"><h2>Ya eres parte de Café 83</h2><p>Tu ID es <b id="nid"></b></p><div id="qr"></div>
  <a class="btn" id="bajar">Descargar imagen</a><button class="sec" id="mail">Enviar a mi correo</button><button class="ghost" onclick="$('#ok').close()">Listo</button></dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=8"></script><script src="config.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=8"></script><script src="config.js?v=1"></script><script src="pantalla.js?v=1"></script>
 <script>
 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ').forEach((m,i)=>$('[name=mes]').add(new Option(m,i+1)));
 setInterval(()=>{const s=$('#slides'),n=(Math.round(s.scrollLeft/(s.clientWidth+12))+1)%s.children.length;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.scrollTo({left:n*(s.clientWidth+12),behavior:'smooth'})},5000);
