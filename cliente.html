@@ -6,7 +6,7 @@
 <div id="res" aria-live="polite"></div>
 <a class="btn ghost" data-baja>Cancelar suscripción a promociones</a>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=6"></script><script src="config.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=8"></script><script src="config.js?v=1"></script>
 <script>
 async function ver(q){$('#res').textContent='Buscando…';try{ficha(await api('consultar',{q}),$('#res'))}catch(e){clearInterval(timer);$('#res').textContent=e.message}}
 $('#ver').onclick=()=>ver($('#q').value);$('#scan').onclick=()=>escanear(ver);
