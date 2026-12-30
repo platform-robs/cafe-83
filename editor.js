@@ -9,14 +9,15 @@ const TABLAS={
 };
 let B,tabla='BEBIDAS',filtro='';
 $('#ing').insertAdjacentHTML('beforebegin','<button class="ghost" id="bdatos">Actualizar datos</button>');
-document.body.insertAdjacentHTML('beforeend',`<dialog id="ddatos"><h2>Actualizar datos</h2>
+$('#panel').insertAdjacentHTML('beforeend',`<dialog id="ddatos"><h2>Actualizar datos</h2>
+ <nav id="lados">${Object.entries(TABLAS).map(([k,v])=>`<button class="ghost" data-t2="${k}">${v[0]}</button>`).join('')}</nav>
  <select id="cual" aria-label="Qué quieres actualizar">${Object.entries(TABLAS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
  <div id="filas"></div><p id="dmsg" role="status" style="text-align:center"></p><button class="ghost" id="dcerrar">Cerrar</button></dialog>`);
 const msg=t=>$('#dmsg').textContent=t;
 function tarjetas(){
   const cli=tabla==='CLIENTES',men=tabla==='MENSAJES',cols=TABLAS[tabla][1];
   return B[tabla].map((f,i)=>({f,i})).filter(x=>!cli||x.f.join(' ').toLowerCase().includes(filtro.toLowerCase())).slice(0,cli?15:200).map(({f,i})=>
-    `<div class="card">${cols.map((c,j)=>(cli&&!j)||(men&&!j)?`<b>${esc(f[j])}</b>`:`<label>${c}<input data-i="${i}" data-j="${j}" value="${esc(f[j])}"></label>`).join('')}
+    `<div class="card">${cols.map((c,j)=>(cli&&!j)||(men&&!j)?`<b>${esc(f[j])}</b>`:c==='Mensaje'||c==='Detalle'?`<label>${c}<textarea rows="3" data-i="${i}" data-j="${j}">${esc(f[j])}</textarea></label>`:`<label>${c}<input data-i="${i}" data-j="${j}" value="${esc(f[j])}"></label>`).join('')}
     ${cli?`<button data-cliente="${i}">Guardar cliente</button>`:men?'':`<button class="ghost" data-borrar="${i}">Eliminar</button>`}</div>`).join('')||'<p>Sin resultados.</p>';
 }
 function dibujar(){
@@ -25,10 +26,20 @@ function dibujar(){
     (fija?'':'<button class="ghost" data-nuevo>+ Agregar</button>')+(cli?'':'<button class="sec" data-guardar>Guardar cambios</button>');
 }
 $('#bdatos').onclick=async()=>{
-  $('#ddatos').showModal();msg('');$('#filas').textContent='Cargando…';
+  // En computadora se abre dentro del panel; en teléfono y tablet, como ventana
+  const d=$('#ddatos'),amplio=matchMedia('(min-width:900px)').matches;
+  if(d.open)d.close();
+  amplio?d.show():d.showModal();
+  $('#panel').classList.toggle('editando',amplio);
+  $('#dcerrar').textContent=amplio?'Volver al cobro':'Cerrar';
+  marcar();msg('');
+  if(amplio)scrollTo(0,0);$('#filas').textContent='Cargando…';
   try{B=(await adm('leer')).tablas;dibujar()}catch(e){$('#filas').textContent=e.message}
 };
-$('#cual').onchange=e=>{tabla=e.target.value;filtro='';msg('');if(B)dibujar()};
+function marcar(){$('#cual').value=tabla;document.querySelectorAll('[data-t2]').forEach(b=>b.classList.toggle('activa',b.dataset.t2===tabla))}
+function elegir(t){tabla=t;filtro='';msg('');marcar();if(B)dibujar()}
+$('#cual').onchange=e=>elegir(e.target.value);
+$('#lados').onclick=e=>{if(e.target.dataset.t2)elegir(e.target.dataset.t2)};
 $('#filas').oninput=e=>{
   if(e.target.id==='buscar'){filtro=e.target.value;return $('#tarjetas').innerHTML=tarjetas()}
   const {i,j}=e.target.dataset;B[tabla][i][j]=e.target.value;msg('Tienes cambios sin guardar.');
@@ -56,5 +67,6 @@ $('#filas').onclick=async e=>{
   }catch(x){msg(x.message)}
   b.disabled=false;
 };
-$('#dcerrar').onclick=()=>$('#ddatos').close();
+$('#dcerrar').onclick=()=>{$('#ddatos').close();$('#panel').classList.remove('editando')};
+$('#ddatos').addEventListener('cancel',()=>$('#panel').classList.remove('editando'));
 })();
