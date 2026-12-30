@@ -1,29 +1,29 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c32"><title>Café 83</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=4"><script src="tema.js?v=2"></script></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=5"><script src="tema.js?v=2"></script></head><body>
 <header><h1>Café 83</h1><a href="cliente.html">Mi cuenta</a></header>
 <main>
 <section id="inicio">
  <div class="slides" id="slides"><div class="slide"><p>Cargando ofertas…</p></div></div>
 </section>
-<section class="card pass"><h2>Tu café te da puntos</h2><p>Ganas 1 punto por cada $10. Junta 83 y elige tu bebida favorita gratis o $83 de descuento.</p><button class="sec" onclick="$('#reg').showModal()">Registrarme gratis</button></section>
-<section id="menu"><h2>Menú</h2><div class="card" style="overflow-x:auto" id="bebidas">Cargando menú…</div><h3>Extras</h3><div class="card" id="extras">Cargando…</div></section>
-<section id="pago"><h2>Pagar con transferencia</h2><div class="card"><button id="copiar">Copiar número de cuenta</button><p id="copiado" role="status"></p></div></section>
-<section><a class="btn ghost" data-baja>Cancelar suscripción a promociones</a></section>
+<section class="card pass"><div class="sello">83<small>puntos</small></div><h2>Tu café te da premios</h2><p>Ganas 1 punto por cada $10. Junta 83 y elige tu bebida favorita gratis o $83 de descuento.</p><button class="sec" onclick="$('#reg').showModal()">Registrarme gratis</button></section>
+<section id="menu"><div class="titulo"><h2>Menú</h2><p>Precios por tamaño</p></div><div class="bebidas" id="bebidas">Cargando menú…</div><h3 class="sub">Extras</h3><div class="chips" id="extras">Cargando…</div></section>
+<section id="pago"><div class="titulo"><h2>Pago por transferencia</h2><p>Copia la cuenta y verifica el titular</p></div><div class="card"><button id="copiar">Copiar número de cuenta</button><p id="copiado" role="status"></p></div></section>
+<section class="cierre"><a class="btn ghost" data-baja>Cancelar suscripción a promociones</a></section>
 </main>
 <nav><a href="#inicio">Ofertas</a><a href="#menu">Ver menú</a><a href="#pago">Pagar</a><a href="cliente.html">Mis puntos</a></nav>
 
 <dialog id="reg">
  <form id="f"><h2>Crea tu cuenta</h2>
-  <input name="nombre" placeholder="Nombre(s)" required><input name="apellido" placeholder="Primer apellido" required>
-  <div class="row"><input name="dia" type="number" min="1" max="31" placeholder="Día de nacimiento" required><select name="mes" required><option value="">Mes</option></select></div>
-  <input name="telefono" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="WhatsApp (10 dígitos)" required>
-  <input name="correo" type="email" placeholder="Correo" required>
-  <h3>Reglas del programa</h3>
+  <label>Nombre(s)<input name="nombre" required></label><label>Primer apellido<input name="apellido" required></label>
+  <label>Fecha de nacimiento</label><div class="row"><input name="dia" type="number" min="1" max="31" required aria-label="Día de nacimiento" placeholder="Día"><select name="mes" required><option value="">Mes</option></select></div>
+  <label>WhatsApp (10 dígitos)<input name="telefono" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></label>
+  <label>Correo<input name="correo" type="email" required></label>
+  <div class="legal"><h3>Reglas del programa</h3>
   <ul><li>Junta 83 puntos y elige: tu bebida favorita gratis, con extras, hasta $83, o $83 de descuento en una compra mayor a $83.</li><li>Un canje por compra.</li><li>Al canjear se descuentan 83 puntos y los sobrantes se conservan.</li><li>Los puntos nuevos se ganan solo sobre lo que pagas.</li><li><b>Los puntos vencen tras 6 meses sin compras.</b></li><li>El premio no se cambia por dinero.</li></ul>
   <h3>Uso de tus datos</h3>
-  <p>Café 83 usa tus datos para administrar tu cuenta y tus puntos, enviarte tu QR y tus tickets, y aplicar promociones. Si lo aceptas, también podremos enviarte promos por WhatsApp. No vendemos tus datos. Puedes cancelar las promos cuando quieras.</p>
-  <label><input type="checkbox" required style="width:auto;min-height:0"> Acepto las reglas y el uso de mis datos</label><br>
-  <label><input type="checkbox" name="promos" style="width:auto;min-height:0"> Quiero recibir promos por WhatsApp (opcional)</label>
+  <p>Café 83 usa tus datos para administrar tu cuenta y tus puntos, enviarte tu QR y tus tickets, y aplicar promociones. Si lo aceptas, también podremos enviarte promos por WhatsApp. No vendemos tus datos. Puedes cancelar las promos cuando quieras.</p></div>
+  <label><input type="checkbox" required> Acepto las reglas y el uso de mis datos</label>
+  <label><input type="checkbox" name="promos"> Quiero recibir promos por WhatsApp (opcional)</label>
   <p id="err" role="alert"></p><button>Crear mi cuenta</button><button type="button" class="ghost" onclick="$('#reg').close()">Cerrar</button>
  </form>
 </dialog>
@@ -36,8 +36,8 @@
 setInterval(()=>{const s=$('#slides'),n=(Math.round(s.scrollLeft/(s.clientWidth+12))+1)%s.children.length;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.scrollTo({left:n*(s.clientWidth+12),behavior:'smooth'})},5000);
 api('menu').then(m=>{
  $('#inicio').hidden=!m.ofertas.length;$('#slides').innerHTML=m.ofertas.map(o=>`<div class="slide"><h2>${esc(o[0])}</h2><p>${esc(o[1])}</p></div>`).join('');
- $('#bebidas').innerHTML='<table><tr><th>Bebida<th>Chico<th>Med.<th>Grande<th>Extra gde.</tr>'+m.bebidas.map(b=>'<tr><td>'+esc(b[0])+b.slice(1,5).map(p=>'<td>'+(p===''?'-':'$'+esc(p))).join('')).join('')+'</table>';
- $('#extras').innerHTML='<table>'+m.extras.map(e=>`<tr><td>${esc(e[0])}<td>+${money(e[1])}`).join('')+'</table>';
+  $('#bebidas').innerHTML=m.bebidas.map(b=>`<article class="bebida"><h3>${esc(b[0])}</h3><dl>${['Chico','Mediano','Grande','Extra gde.'].map((t,i)=>`<div><dt>${t}</dt><dd>${b[i+1]===''||b[i+1]===undefined?'–':'$'+esc(b[i+1])}</dd></div>`).join('')}</dl></article>`).join('');
+ $('#extras').innerHTML=m.extras.map(e=>`<span>${esc(e[0])} <b>+${money(e[1])}</b></span>`).join('');
 }).catch(e=>($('#inicio').hidden=true,$('#bebidas')).textContent=$('#extras').textContent=e.message);
 $('#copiar').onclick=async()=>{
  try{await navigator.clipboard.writeText(CUENTA.numero);$('#copiado').textContent=`Cuenta copiada. Titular: ${CUENTA.nombre}`}
