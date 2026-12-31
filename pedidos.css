@@ -1,0 +1,12 @@
+body.kiosco{padding-bottom:40px}
+body.kiosco :is(header,main){max-width:1280px}
+.dos{display:grid;gap:20px;align-items:start}.dos>*{min-width:0}
+.opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.opciones button{display:block;margin:0;min-height:96px;background:var(--caja);color:var(--tinta);border:1px solid var(--linea);border-radius:18px;font:700 16px system-ui,sans-serif}
+.opciones small{display:block;font-weight:400;color:var(--gris)}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--linea);padding:8px 0}
+.fila button{width:auto;margin:0;min-height:36px;padding:6px 14px;font-size:13px}
+.centro{text-align:center}.numero{font:800 88px/1 'Bricolage Grotesque',sans-serif;color:var(--mostaza)}
+.tablero{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+.tablero .card{margin:0;border-top:6px solid var(--mostaza)}.tablero .preparando{border-top-color:var(--coral)}.tablero .listo{border-top-color:#3d8b6a}
+@media(min-width:800px){.dos{grid-template-columns:minmax(0,1fr) 360px}#carrito{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}}
