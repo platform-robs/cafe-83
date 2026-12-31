@@ -5,7 +5,7 @@ const TABLAS={
   EXTRAS:['Extras',['Extra','Costo']],
   OFERTAS:['Ofertas',['Título','Detalle']],
   MENSAJES:['Mensajes de promos',['Tipo','Nombre','Mensaje']],
-  CLIENTES:['Clientes',['ID','Nombre','Cumpleaños (día/mes)','WhatsApp','Correo']]
+  CLIENTES:['Clientes',['ID','Nombre','Cumple (d/m)','WhatsApp','Correo']]
 };
 let B,tabla='BEBIDAS',filtro='';
 $('#ing').insertAdjacentHTML('beforebegin','<button class="ghost" id="bdatos">Actualizar datos</button>');
