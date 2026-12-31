@@ -10,7 +10,7 @@
 </div></main>
 <dialog id="elegir"><h2 id="titulo"></h2><label>Tamaño<select id="tam"></select></label><div id="ext"></div><button class="sec" id="add">Agregar</button><button class="ghost" onclick="elegir.close()">Cancelar</button></dialog>
 <dialog id="hecho" class="centro"><h2>Pedido enviado</h2><p>Tu número es</p><div class="numero" id="num"></div><p>Pasa a pagar al mostrador.</p><button id="nuevo">Nuevo pedido</button></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=6"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=8"></script>
 <script>
 const T=['Chico','Mediano','Grande','Extra grande'];let M,actual,items=[],cli=null,op=crypto.randomUUID(),espera;
 api('menu').then(m=>{M=m;$('#menu').innerHTML=m.bebidas.map((b,i)=>`<button data-i="${i}">${esc(b[0])}<small>desde $${Math.min(...b.slice(1,5).filter(p=>p!=='').map(Number))}</small></button>`).join('')}).catch(e=>$('#menu').textContent=e.message);
