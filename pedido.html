@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Café 83 - Haz tu pedido</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=9"><link rel="stylesheet" href="pedidos.css?v=1"><script src="tema.js?v=2"></script></head><body class="kiosco">
+<header><h1>Haz tu pedido</h1></header>
+<main><div class="dos">
+ <section><div class="titulo"><h2>Elige tu bebida</h2><p>Toca una para escoger tamaño y extras</p></div><div class="opciones" id="menu">Cargando menú…</div></section>
+ <section class="card" id="carrito"><h2 class="centro">Tu pedido</h2>
+  <details><summary>Soy cliente frecuente (suma puntos)</summary><input id="q" placeholder="Teléfono o ID"><button class="ghost" id="buscar">Buscar</button><button class="ghost" id="scan">Escanear mi QR</button><div id="lector"></div></details>
+  <label>Tu nombre<input id="nombre" maxlength="30"></label><div id="lista"></div><div class="big centro" id="total">$0.00</div>
+  <button class="sec" id="enviar">Enviar pedido</button><p class="centro" id="msg" role="status">Pagas en mostrador.</p></section>
+</div></main>
+<dialog id="elegir"><h2 id="titulo"></h2><label>Tamaño<select id="tam"></select></label><div id="ext"></div><button class="sec" id="add">Agregar</button><button class="ghost" onclick="elegir.close()">Cancelar</button></dialog>
+<dialog id="hecho" class="centro"><h2>Pedido enviado</h2><p>Tu número es</p><div class="numero" id="num"></div><p>Pasa a pagar al mostrador.</p><button id="nuevo">Nuevo pedido</button></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script><script src="app.js?v=6"></script>
+<script>
+const T=['Chico','Mediano','Grande','Extra grande'];let M,actual,items=[],cli=null,op=crypto.randomUUID(),espera;
+api('menu').then(m=>{M=m;$('#menu').innerHTML=m.bebidas.map((b,i)=>`<button data-i="${i}">${esc(b[0])}<small>desde $${Math.min(...b.slice(1,5).filter(p=>p!=='').map(Number))}</small></button>`).join('')}).catch(e=>$('#menu').textContent=e.message);
+$('#menu').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;actual=M.bebidas[b.dataset.i];
+ $('#titulo').textContent=actual[0];$('#tam').innerHTML=T.map((t,i)=>actual[i+1]===''?'':`<option value="${i}">${t} $${esc(actual[i+1])}</option>`).join('');
+ $('#ext').innerHTML=M.extras.map((x,i)=>`<label><input type="checkbox" value="${i}"> ${esc(x[0])} +${money(x[1])}</label>`).join('');$('#elegir').showModal()};
+function pintar(){$('#lista').innerHTML=items.map((x,i)=>`<div class="fila"><span>${esc(x.txt)}<br><b>${money(x.costo)}</b></span><button class="ghost" data-q="${i}">Quitar</button></div>`).join('');$('#total').textContent=money(items.reduce((s,x)=>s+x.costo,0))}
+$('#add').onclick=()=>{const t=+$('#tam').value,ex=[...document.querySelectorAll('#ext :checked')].map(c=>M.extras[c.value]);
+ items.push({bebida:actual[0],tam:t,extras:ex.map(x=>x[0]),costo:+actual[t+1]+ex.reduce((s,x)=>s+ +x[1],0),txt:[actual[0],T[t],...ex.map(x=>x[0])].join(', ')});$('#elegir').close();pintar()};
+$('#lista').onclick=e=>{if(e.target.dataset.q!==undefined){items.splice(e.target.dataset.q,1);pintar()}};
+async function buscar(q){try{cli=await api('consultar',{q});$('#nombre').value=cli.nombre;$('#msg').textContent=`Hola ${cli.nombre}, tienes ${cli.puntos} puntos.`}catch(e){cli=null;$('#msg').textContent=e.message}}
+$('#buscar').onclick=()=>buscar($('#q').value);$('#scan').onclick=()=>escanear(buscar);
+$('#q').oninput=()=>cli=null;
+$('#enviar').onclick=async e=>{
+ const nombre=$('#nombre').value.trim();
+ if(!items.length||!nombre)return $('#msg').textContent='Agrega una bebida y escribe tu nombre.';
+ e.target.disabled=true;$('#msg').textContent='Enviando…';
+ try{const r=await api('pedir',{op,id:cli?.id,nombre,items});$('#num').textContent=r.numero;$('#hecho').showModal();espera=setTimeout(limpiar,15000)}catch(x){$('#msg').textContent=x.message}
+ e.target.disabled=false;
+};
+// Se reinicia para que no queden datos del cliente anterior
+function limpiar(){location.reload()}
+$('#nuevo').onclick=limpiar;$('#hecho').oncancel=limpiar;
+let quieto;const actividad=()=>{clearTimeout(quieto);quieto=setTimeout(()=>{if(items.length||cli||$('#nombre').value)limpiar()},90000)};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,actividad));
+</script></body></html>
