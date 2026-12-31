@@ -5,7 +5,7 @@ const TABLAS={
   EXTRAS:['Extras',['Extra','Costo']],
   OFERTAS:['Ofertas',['Título','Detalle']],
   MENSAJES:['Mensajes de promos',['Tipo','Nombre','Mensaje']],
-  CLIENTES:['Clientes',['ID','Nombre','Cumple (d/m)','WhatsApp','Correo']]
+  CLIENTES:['Clientes',['ID','Nombre','Cumpleaños (día/mes)','WhatsApp','Correo']]
 };
 let B,tabla='BEBIDAS',filtro='';
 $('#ing').insertAdjacentHTML('beforebegin','<button class="ghost" id="bdatos">Actualizar datos</button>');
@@ -22,7 +22,7 @@ function tarjetas(){
 }
 function dibujar(){
   const cli=tabla==='CLIENTES',fija=cli||tabla==='MENSAJES';
-  $('#filas').innerHTML=(cli?`<input id="buscar" placeholder="Buscar por nombre, ID o teléfono" value="${esc(filtro)}">`:'')+`<div id="tarjetas">${tarjetas()}</div>`+
+  $('#filas').innerHTML=(cli?`<input id="buscar" placeholder="Buscar por nombre, ID o teléfono" value="${esc(filtro)}">`:'')+`<div id="tarjetas" data-tabla="${tabla}">${tarjetas()}</div>`+
     (fija?'':'<button class="ghost" data-nuevo>+ Agregar</button>')+(cli?'':'<button class="sec" data-guardar>Guardar cambios</button>');
 }
 $('#bdatos').onclick=async()=>{
