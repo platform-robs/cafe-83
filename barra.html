@@ -1,0 +1,51 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Café 83 - Mostrador</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=9"><link rel="stylesheet" href="pedidos.css?v=1"><script src="tema.js?v=2"></script></head><body class="kiosco">
+<header><h1>Pedidos en curso</h1></header>
+<main>
+<div class="card" id="login" style="max-width:420px;margin:auto"><input id="pin" type="password" placeholder="PIN de administrador"><button id="entrar">Entrar</button><p id="le" role="alert"></p></div>
+<p class="centro" id="estado" role="status"></p><div class="tablero" id="tablero"></div>
+</main>
+<dialog id="cobro"><h2 id="quien"></h2><div id="detalle"></div><select id="canje" aria-label="Canjear premio"><option value="">Sin canje de premio</option><option value="favorita">Bebida favorita gratis (hasta $83)</option><option value="descuento">$83 de descuento</option></select>
+ <div class="big centro" id="acobrar"></div><select id="pago" aria-label="Método de pago"><option value="">Método de pago</option><option>Efectivo</option><option>Transferencia</option></select>
+ <input id="mail" type="email" placeholder="Correo para el ticket"><input id="tel" type="tel" placeholder="WhatsApp para el ticket">
+ <button data-v="correo">Cobrar y enviar por correo</button><button data-v="whatsapp">Cobrar y enviar por WhatsApp</button><button class="ghost" data-v="no">No enviar ticket</button>
+ <div class="centro" id="res" role="status"></div><button class="ghost" onclick="cobro.close()">Cerrar</button></dialog>
+<script src="app.js?v=8"></script>
+<script>
+let pin,L=[],P,vistos=null,audio;
+const adm=(a,d)=>api(a,{pin,...d});
+function sonar(){try{const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start();o.stop(audio.currentTime+.25)}catch{}}
+async function cargar(){
+ L=(await adm('pedidos')).pedidos;
+ if(vistos&&L.some(p=>!vistos.has(p.id)))sonar();vistos=new Set(L.map(p=>p.id));
+ $('#estado').textContent=L.length?`${L.length} en curso`:'No hay pedidos en curso.';
+ $('#tablero').innerHTML=L.map(p=>`<div class="card ${esc(p.estado)}"><h2>#${p.numero} ${esc(p.nombre)}</h2><p>${esc(p.hora)}, ${esc(p.estado)}${p.pagado?', pagado':''}</p>${p.items.map(x=>`<div class="fila">${esc(x.txt)}</div>`).join('')}<div class="big">${money(p.total)}</div>
+  ${p.estado==='nuevo'?`<button class="sec" data-e="preparando" data-id="${esc(p.id)}">Preparar</button>`:p.estado==='preparando'?`<button class="sec" data-e="listo" data-id="${esc(p.id)}">Marcar listo</button>`:''}
+  ${p.pagado?`<button data-e="entregado" data-id="${esc(p.id)}">Entregado</button>`:`<button data-cobrar="${esc(p.id)}">Cobrar</button><button class="ghost" data-e="cancelado" data-id="${esc(p.id)}">Cancelar</button>`}</div>`).join('');
+}
+async function ciclo(){try{await cargar()}catch(e){$('#estado').textContent=e.message}setTimeout(ciclo,10000)}
+$('#entrar').onclick=async()=>{pin=$('#pin').value;audio=new (window.AudioContext||window.webkitAudioContext)();try{await adm('login');$('#login').hidden=true;ciclo()}catch(e){$('#le').textContent=e.message}};
+function premio(){const v=$('#canje').value;if(v==='descuento')return P.total>83?83:0;if(v==='favorita')return Math.min(83,Math.max(0,...P.items.filter(x=>x.bebida===P.favorita).map(x=>x.costo)));return 0}
+const monto=()=>$('#acobrar').textContent='A cobrar: '+money(P.total-premio());
+$('#canje').onchange=monto;
+$('#tablero').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cobrar){P=L.find(p=>p.id===b.dataset.cobrar);
+  $('#quien').textContent=`#${P.numero} ${P.nombre}`;$('#detalle').innerHTML=P.items.map(x=>`<div class="fila"><span>${esc(x.txt)}</span><b>${money(x.costo)}</b></div>`).join('')+(P.cliente?`<p>${P.puntos} puntos. Favorita: ${esc(P.favorita||'sin definir')}</p>`:'');
+  $('#canje').value='';$('#canje').hidden=!(P.puntos>=83);$('#pago').value='';$('#mail').value=P.correo;$('#tel').value=P.telefono;$('#res').textContent='';
+  document.querySelectorAll('[data-v]').forEach(x=>x.disabled=false);monto();return $('#cobro').showModal()}
+ if(b.dataset.e==='cancelado'&&b.textContent!=='Confirmar cancelación')return b.textContent='Confirmar cancelación';
+ b.disabled=true;try{await adm('estadopedido',{id:b.dataset.id,estado:b.dataset.e});await cargar()}catch(x){$('#estado').textContent=x.message}
+};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
+ const via=b.dataset.v,correo=$('#mail').value,tel=$('#tel').value.replace(/\D/g,''),out=$('#res');
+ if(!$('#pago').value&&P.total>premio())return out.textContent='Elige el método de pago.';
+ if(via==='correo'&&!correo)return out.textContent='Escribe el correo.';
+ if(via==='whatsapp'&&tel.length<10)return out.textContent='Escribe el WhatsApp a 10 dígitos.';
+ const all=document.querySelectorAll('[data-v]');all.forEach(x=>x.disabled=true);out.textContent='Guardando…';
+ try{const r=await adm('cobrarpedido',{id:P.id,pago:$('#pago').value,canje:$('#canje').value,via,correo});
+  out.innerHTML=`<p>Cobrado: ${money(r.total)}. ${esc(r.aviso)}</p>`+(via==='whatsapp'?`<a class="btn sec" target="_blank" href="https://wa.me/52${tel.slice(-10)}?text=${encodeURIComponent(r.ticket)}">Abrir WhatsApp</a>`:'');
+  cargar();
+ }catch(x){out.textContent=x.message;all.forEach(x=>x.disabled=false)}
+});
+</script></body></html>
